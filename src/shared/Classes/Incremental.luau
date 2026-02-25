@@ -1,15 +1,13 @@
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataService = require(ReplicatedStorage.Packages.DataService).client
-local Networker = require(ReplicatedStorage.Packages.Networker).client
 local CollectionRadius = require(script.Parent.CollectionRadius)
 local UpgradeClass = require(ReplicatedStorage.Shared.Classes.Upgrade)
-local GetAffect = require(ReplicatedStorage.Shared.Modules.Math.GetAffect)
-
-local player = Players.LocalPlayer
+local IncrementalData = require(ReplicatedStorage.Shared.IncrementalData)
 
 local Incremental = {}
 Incremental.__index = Incremental
+
+local DefaultIncrementalData = IncrementalData.DefaultData
 
 function Incremental:spawnObject(id, Position)
 	--print("Spawning object at:", Position)
@@ -23,8 +21,8 @@ end
 function Incremental.new(Config)
 	local self = setmetatable({}, Incremental)
 	self.Config = Config
-	self.worldModel = Config.Model.Value
-	self.objectTemplate = Config.CollectableObject
+	self.worldModel = Config.Model
+	self.objectTemplate = Config.CollectableModel
 	self.spawnPad = self.worldModel:WaitForChild("SpawnPad")
 	self.maxSpawnedObjects = DataService:get({ Config.Name, "MaxSpawns" })
 	self.collectionRadius = CollectionRadius.new(Config) -- BADD!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -37,12 +35,10 @@ function Incremental.new(Config)
 		self.spawnDelay = newValue
 	end)
 
-	for _, UpgradeFolder in Config:GetChildren() do
-		if not UpgradeFolder:IsA("Folder") then
-			continue
+	for _, incremental in DefaultIncrementalData do
+		for _, upgrade in incremental.upgrades do
+			table.insert(self.upgrades, UpgradeClass.new(incremental, upgrade))
 		end
-
-		table.insert(self.upgrades, UpgradeClass.new(UpgradeFolder))
 	end
 
 	return self

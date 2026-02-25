@@ -1,5 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local IncrementalData = require(ReplicatedStorage.Shared.IncrementalData)
 local DataService = require(ReplicatedStorage.Packages.DataService).client
 
 local player = Players.LocalPlayer
@@ -7,13 +9,13 @@ local ScreenGui = player:WaitForChild("PlayerGui"):WaitForChild("CurrenciesGui")
 local Background = ScreenGui:WaitForChild("Background")
 local Template = Background:WaitForChild("Template")
 
-local Incrementals = ReplicatedStorage.Incrementals
+local DefaultIncrementalData = IncrementalData.DefaultData
 
 local CurrencyGui = {}
 CurrencyGui.__index = CurrencyGui
 
 function CurrencyGui.init()
-	for _, incremental: Folder in Incrementals:GetChildren() do
+	for _, incremental: Folder in DefaultIncrementalData do
 		print(incremental)
 		local unlocked = DataService:get({ incremental.Name, "unlocked" })
 		local currentAmt = DataService:get({ incremental.Name, "currency" })

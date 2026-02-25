@@ -9,8 +9,7 @@ local Upgrade = {}
 Upgrade.__index = Upgrade
 
 function Upgrade:buy()
-	print("Buying 1")
-	self.networker:fire("upgrade", self.Config.Parent.Name, self.Config.Name)
+	self.networker:fire("upgrade", self.IncrementalConfig.Name, self.UpgradeConfig.Name)
 end
 
 function Upgrade:buyMax()
@@ -18,30 +17,32 @@ function Upgrade:buyMax()
 end
 
 function Upgrade:update()
-	local Config = self.Config
-	local level = DataService:get(self.dataPath)
-	local currentAffect = GetAffect(level, Config)
-	local nextAffect = GetAffect(level + 1, Config)
+	local level = DataService:get(self.UpgradeConfig.DataStorePath)
+	local currentAffect = GetAffect(level, self.UpgradeConfig)
+	local nextAffect = GetAffect(level + 1, self.UpgradeConfig)
 	local cost = Fibbonacci.Get(level)
 
 	if level == self.maxLevel then
-		self.affectDisplay.Text = currentAffect .. Config.Suffix.Value
+		self.affectDisplay.Text = currentAffect .. self.UpgradeConfig.Suffix
 		self.costDisplay.Text = "Maxed!"
 		self.buyBtn.Visible = false
 		self.maxBtn.Visible = false
 		return
 	end
 
-	self.lvlDisplay.Text = "Level: " .. level .. " / " .. Config.MaxLevel.Value
-	self.affectDisplay.Text = currentAffect .. Config.Suffix.Value .. " → " .. nextAffect .. Config.Suffix.Value
+	self.lvlDisplay.Text = "Level: " .. level .. " / " .. self.UpgradeConfig.MaxLevel
+	self.affectDisplay.Text = currentAffect
+		.. self.UpgradeConfig.Suffix
+		.. " → "
+		.. nextAffect
+		.. self.UpgradeConfig.Suffix
 	self.costDisplay.Text = cost
 end
 
-function Upgrade.new(Config)
+function Upgrade.new(IncrementalConfig, UpgradeConfig)
 	local self = setmetatable({}, Upgrade)
 	-- gui references
-	self.dataPath = { Config.Parent.Name, Config.Name }
-	self.maxLevel = Config.MaxLevel.Value
+	self.maxLevel = UpgradeConfig.MaxLevel
 	self.upgradeFrame = UpgradeFrameTemplate:Clone()
 	self.buyBtn = self.upgradeFrame:WaitForChild("Buttons"):WaitForChild("Buy")
 	self.maxBtn = self.upgradeFrame:WaitForChild("Buttons"):WaitForChild("Max")
@@ -50,18 +51,19 @@ function Upgrade.new(Config)
 	self.description = self.upgradeFrame.Description
 	self.affectDisplay = self.upgradeFrame.AffectDisplay
 	self.costDisplay = self.upgradeFrame.CostDisplay
-	self.model = Config.Parent.Model.Value
+	self.model = IncrementalConfig.Model
 
-	self.Config = Config
+	self.UpgradeConfig = UpgradeConfig
+	self.IncrementalConfig = IncrementalConfig
 	self.networker = Networker.new("upgrades", self)
 
 	self.upgradeFrame.Parent = self.model:WaitForChild("UpgradesWall").UpgradesGui.MainFrame
-	self.imgDisplay.Image = Config.ImageId.Value
-	self.description.Text = Config.Description.Value
+	self.imgDisplay.Image = UpgradeConfig.ImageId
+	self.description.Text = UpgradeConfig.Description
 
 	self:update()
 
-	DataService:getChangedSignal(self.dataPath):Connect(function()
+	DataService:getChangedSignal(self.UpgradeConfig.DataStorePath):Connect(function()
 		self:update()
 	end)
 	self.buyBtn.Activated:Connect(function()

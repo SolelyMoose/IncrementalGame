@@ -1,3 +1,4 @@
 return function(level, Config)
-	return Config.StartValue.Value + (level * Config.UpgradeIncrement.Value)
+	print("Level:", level, "Config:", Config)
+	return Config.StartValue + (level * Config.UpgradeIncrement)
 end

@@ -62,10 +62,10 @@ function CollectionRadius:HandlePlatformEnter(otherPart: BasePart, state: string
 	end
 end
 
-function CollectionRadius.new(Config: Folder)
+function CollectionRadius.new(Config)
 	print(1)
 	local self = setmetatable({}, CollectionRadius)
-	self.spawnPad = Config:FindFirstChild("Model").Value.SpawnPad
+	self.spawnPad = Config.Model.SpawnPad
 	self.name = Config.Name
 	self.networker = Networker.new("CollectionService", self, {})
 	self.Part = Instance.new("Part")

@@ -2,38 +2,50 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
 local DataService = require(ReplicatedStorage.Packages.DataService).server
 local Networker = require(ReplicatedStorage.Packages.Networker).server
+local IncrementalData = require(ReplicatedStorage.Shared.IncrementalData)
 local GetAffect = require(ReplicatedStorage.Shared.Modules.Math.GetAffect)
+
+local DefaultIncrementalData = IncrementalData.DefaultData
 
 local SpawnServiceServer = {}
 SpawnServiceServer.__index = SpawnServiceServer
 
 function SpawnServiceServer:handlePlayer(player: Player)
-	for _, incremental in ReplicatedStorage.Incrementals:GetChildren() do
-		self.spawnerData[player] = {
-			[incremental.Name] = {
-				MaxSpawns = GetAffect(
-					DataService:get(player, { incremental.Name, "MaxSpawns" }),
-					incremental.MaxSpawns
-				),
-				SpawnSpeed = GetAffect(
-					DataService:get(player, { incremental.Name, "SpawnSpeed" }),
-					incremental.SpawnSpeed
-				),
-				SpawnProgress = 0,
-				Spawned = 0,
-				SpawnPlatform = incremental.Model.Value.SpawnPad,
-				CollectableObjects = {},
-			},
+	local playerData = {}
+	self.spawnerData[player] = playerData
+
+	for _, incremental in DefaultIncrementalData do
+		local name = incremental.Name
+		local upgrades = incremental.upgrades
+
+		local function computeStat(statName)
+			local baseValue = DataService:get(player, { name, statName })
+			print("BaseValue:", baseValue)
+			return GetAffect(baseValue, upgrades[statName])
+		end
+
+		local incrementalData = {
+			MaxSpawns = computeStat("MaxSpawns"),
+			SpawnSpeed = computeStat("SpawnSpeed"),
+			SpawnProgress = 0,
+			Spawned = 0,
+			SpawnPlatform = incremental.Model.SpawnPad,
+			CollectableObjects = {},
 		}
 
-		DataService:getChangedSignal(player, { incremental.Name, "MaxSpawns" }):Connect(function(newValue)
-			self.spawnerData[player][incremental.Name].MaxSpawns = GetAffect(newValue, incremental.MaxSpawns)
-		end)
-		DataService:getChangedSignal(player, { incremental.Name, "SpawnSpeed" }):Connect(function(newValue)
-			self.spawnerData[player][incremental.Name].SpawnSpeed = GetAffect(newValue, incremental.SpawnSpeed)
-		end)
+		playerData[name] = incrementalData
+
+		-- Connect stat updates dynamically
+		for _, statName in { "MaxSpawns", "SpawnSpeed" } do
+			DataService:getChangedSignal(player, { name, statName }):Connect(function(newValue)
+				local newAffect = GetAffect(newValue, upgrades[statName])
+				print("Updated affect:", name, "to:", newAffect)
+				incrementalData[statName] = newAffect
+			end)
+		end
 	end
 end
 
@@ -67,11 +79,8 @@ function SpawnServiceServer:collectObject(player, name, id, position)
 
 	local currentAmount = DataService:get(player, { name, "currency" })
 	local valueMultiplier = DataService:get(player, { name, "ValueMultiplier" })
-	local amountToAdd = 1
-		* GetAffect(
-			valueMultiplier,
-			ReplicatedStorage.Incrementals:FindFirstChild(name):FindFirstChild("ValueMultiplier")
-		)
+
+	local amountToAdd = 1 * GetAffect(valueMultiplier, DefaultIncrementalData[name].upgrades["ValueMultiplier"])
 	local newAmount = currentAmount + amountToAdd
 
 	DataService:set(player, { name, "currency" }, newAmount)
