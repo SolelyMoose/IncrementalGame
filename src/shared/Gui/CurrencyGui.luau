@@ -1,0 +1,39 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataService = require(ReplicatedStorage.Packages.DataService).client
+
+local player = Players.LocalPlayer
+local ScreenGui = player:WaitForChild("PlayerGui"):WaitForChild("CurrenciesGui")
+local Background = ScreenGui:WaitForChild("Background")
+local Template = Background:WaitForChild("Template")
+
+local Incrementals = ReplicatedStorage.Incrementals
+
+local CurrencyGui = {}
+CurrencyGui.__index = CurrencyGui
+
+function CurrencyGui.init()
+	for _, incremental: Folder in Incrementals:GetChildren() do
+		print(incremental)
+		local unlocked = DataService:get({ incremental.Name, "unlocked" })
+		local currentAmt = DataService:get({ incremental.Name, "currency" })
+
+		local newFrame = Template:Clone()
+		newFrame.Name = incremental.Name
+		newFrame.Amount.Text = currentAmt
+		newFrame.Parent = Background
+		newFrame.Visible = unlocked and true or false
+
+		DataService:getChangedSignal({ incremental.Name, "unlocked" }):Connect(function(isVisible)
+			local currentAmt = DataService:get({ incremental.Name, "currency" })
+			newFrame.Visible = isVisible and true or false
+			newFrame.Amount.Text = currentAmt
+		end)
+		DataService:getChangedSignal({ incremental.Name, "currency" }):Connect(function(newValue)
+			--print("Changed:", newValue)
+			newFrame.Amount.Text = newValue
+		end)
+	end
+end
+
+return CurrencyGui
