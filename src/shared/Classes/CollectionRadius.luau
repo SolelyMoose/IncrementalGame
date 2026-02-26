@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+local CollectObject = require(ReplicatedStorage.Shared.Modules.Effects.CollectObject)
 local Networker = require(ReplicatedStorage.Packages.Networker).client
 local CollectionRadius = {}
 CollectionRadius.__index = CollectionRadius
@@ -18,8 +19,10 @@ function CollectionRadius:CollectObject(part: Part)
 	local id = part.Name
 	local position = part.Position - self.spawnPad.Position
 
-	self.networker:fire("collectObject", self.name, id, position)
-	part:Destroy()
+	CollectObject.collectObject(part, function()
+		self.collectionSound:Play()
+		self.networker:fire("collectObject", self.name, id, position)
+	end)
 end
 
 function CollectionRadius:HandlePosition()
@@ -34,7 +37,7 @@ function CollectionRadius:HandlePosition()
 		local touchingParts = Workspace:GetPartsInPart(self.Part)
 
 		for _, part in ipairs(touchingParts) do
-			if part.Parent.Name == "SpawnPad" then
+			if part ~= nil and part.Parent.Name == "SpawnPad" then
 				self:CollectObject(part)
 			end
 		end
@@ -63,10 +66,11 @@ function CollectionRadius:HandlePlatformEnter(otherPart: BasePart, state: string
 end
 
 function CollectionRadius.new(Config)
-	print(1)
+	print("New Collection Radius")
 	local self = setmetatable({}, CollectionRadius)
 	self.spawnPad = Config.Model.SpawnPad
 	self.name = Config.Name
+	self.collectionSound = Config.CollectionSound
 	self.networker = Networker.new("CollectionService", self, {})
 	self.Part = Instance.new("Part")
 	self.Part.Shape = Enum.PartType.Cylinder

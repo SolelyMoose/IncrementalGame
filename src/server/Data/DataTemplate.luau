@@ -6,9 +6,9 @@ local DataTemplate: DataTemplate = {
 		unlocked = true,
 		currentLevel = 0,
 		currency = 1,
-		MaxSpawns = 5,
-		SpawnSpeed = 0,
-		ValueMultiplier = 0,
+		MaxSpawns = 10,
+		SpawnSpeed = 10,
+		ValueMultiplier = 10,
 	},
 }
 

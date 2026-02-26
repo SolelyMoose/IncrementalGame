@@ -7,6 +7,7 @@ IncrementalData.DefaultData = {
 		IconImageId = "rbxassetid://93354520570226",
 		Model = workspace.BasketBall,
 		CollectableModel = ReplicatedStorage.Models.CollectableModels.BasketBall,
+		CollectionSound = ReplicatedStorage.Sounds.CollectionSounds.Basketball,
 		upgrades = {
 			MaxSpawns = {
 				Name = "MaxSpawns",
