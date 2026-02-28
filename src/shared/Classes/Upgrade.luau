@@ -22,6 +22,7 @@ function Upgrade:update()
 	local nextAffect = GetAffect(level + 1, self.UpgradeConfig)
 	local cost = Fibbonacci.Get(level)
 
+	self.lvlDisplay.Text = "Level: " .. level .. " / " .. self.UpgradeConfig.MaxLevel
 	if level == self.maxLevel then
 		self.affectDisplay.Text = currentAffect .. self.UpgradeConfig.Suffix
 		self.costDisplay.Text = "Maxed!"
@@ -30,7 +31,6 @@ function Upgrade:update()
 		return
 	end
 
-	self.lvlDisplay.Text = "Level: " .. level .. " / " .. self.UpgradeConfig.MaxLevel
 	self.affectDisplay.Text = currentAffect
 		.. self.UpgradeConfig.Suffix
 		.. " → "

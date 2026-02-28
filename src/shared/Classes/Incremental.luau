@@ -1,6 +1,5 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataService = require(ReplicatedStorage.Packages.DataService).client
-local CollectionRadius = require(script.Parent.CollectionRadius)
 local UpgradeClass = require(ReplicatedStorage.Shared.Classes.Upgrade)
 local IncrementalData = require(ReplicatedStorage.Shared.IncrementalData)
 
@@ -25,7 +24,6 @@ function Incremental.new(Config)
 	self.objectTemplate = Config.CollectableModel
 	self.spawnPad = self.worldModel:WaitForChild("SpawnPad")
 	self.maxSpawnedObjects = DataService:get({ Config.Name, "MaxSpawns" })
-	self.collectionRadius = CollectionRadius.new(Config) -- BADD!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	self.upgrades = {}
 
 	DataService:getChangedSignal({ Config.Name, "MaxSpawns" }):Connect(function(newValue)

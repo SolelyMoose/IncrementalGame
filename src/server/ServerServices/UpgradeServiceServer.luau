@@ -17,8 +17,12 @@ function UpgradeServiceServer:upgrade(player: Player, incremental, upgrade)
 
 	if money >= cost and not isMaxLevel then
 		-- decrease the money, increase the level
-		DataService:set(player, { incremental, "currency" }, money - cost)
-		DataService:set(player, { incremental, upgrade }, level + 1)
+		DataService:update(player, { incremental, "currency" }, function(currentValue)
+			return currentValue - cost
+		end)
+		DataService:update(player, { incremental, upgrade }, function(currentValue)
+			return currentValue + 1
+		end)
 	else
 		print("Broke!")
 	end

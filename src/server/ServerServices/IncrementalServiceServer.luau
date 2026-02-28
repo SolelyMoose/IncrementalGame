@@ -77,13 +77,11 @@ function SpawnServiceServer:collectObject(player, name, id, position)
 	self.spawnerData[player][name].Spawned -= 1
 	collectableObjects[id] = nil
 
-	local currentAmount = DataService:get(player, { name, "currency" })
 	local valueMultiplier = DataService:get(player, { name, "ValueMultiplier" })
 
-	local amountToAdd = 1 * GetAffect(valueMultiplier, DefaultIncrementalData[name].upgrades["ValueMultiplier"])
-	local newAmount = currentAmount + amountToAdd
-
-	DataService:set(player, { name, "currency" }, newAmount)
+	DataService:update(player, { name, "currency" }, function(currentAmt)
+		return currentAmt + 1 * GetAffect(valueMultiplier, DefaultIncrementalData[name].upgrades["ValueMultiplier"])
+	end)
 	--print("Collected")
 end
 
