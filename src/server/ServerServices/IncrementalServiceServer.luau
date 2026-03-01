@@ -78,9 +78,15 @@ function SpawnServiceServer:collectObject(player, name, id, position)
 	collectableObjects[id] = nil
 
 	local valueMultiplier = DataService:get(player, { name, "ValueMultiplier" })
+	local valueMultiplierConfig = DefaultIncrementalData[name].upgrades["ValueMultiplier"]
+	local reward = 1 * GetAffect(valueMultiplier, valueMultiplierConfig)
+	local xpGain = math.floor(reward * 0.1) -- 10% of currency as XP
 
 	DataService:update(player, { name, "currency" }, function(currentAmt)
-		return currentAmt + 1 * GetAffect(valueMultiplier, DefaultIncrementalData[name].upgrades["ValueMultiplier"])
+		return currentAmt + reward
+	end)
+	DataService:update(player, { "experience" }, function(currentXP)
+		return currentXP + xpGain
 	end)
 	--print("Collected")
 end

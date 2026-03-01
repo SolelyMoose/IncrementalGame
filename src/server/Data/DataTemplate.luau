@@ -1,6 +1,8 @@
 export type DataTemplate = { [string]: any }
 
 local DataTemplate: DataTemplate = {
+	experience = 10,
+	rebirths = 0,
 	rebirthsCurrency = 0,
 	basketball = {
 		unlocked = true,
